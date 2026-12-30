@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="床頭時鐘">
-<title>床頭時鐘 V2.3</title>
+<title>床頭時鐘 V3.0</title>
 <style>
 html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 body{font-family:Helvetica,Arial,sans-serif;color:#fff} #screen{position:relative;z-index:1;display:table;width:100%;height:100%;table-layout:fixed} #center{display:table-cell;vertical-align:middle;text-align:center} #time{font-size:32vw;font-weight:bold;line-height:1.05;white-space:nowrap;letter-spacing:-.035em} #date{font-size:6vw;color:#888;margin-top:15px;white-space:nowrap;line-height:1.5} .night #time{color:#b32424}.night #date{color:#772020}
@@ -14,26 +14,177 @@ body{font-family:Helvetica,Arial,sans-serif;color:#fff} #screen{position:relativ
 #sky{display:none;position:absolute;z-index:0;top:0;left:0;width:100%;height:100%;overflow:hidden;pointer-events:none}.stars #sky{display:block}.star{position:absolute;background:#fff;box-shadow:0 0 4px rgba(255,255,255,.55);border-radius:50%;-webkit-animation:twinkle 5s ease-in-out infinite;animation:twinkle 5s ease-in-out infinite}@-webkit-keyframes twinkle{0%,100%{opacity:0}35%,65%{opacity:1}}@keyframes twinkle{0%,100%{opacity:0}35%,65%{opacity:1}}.night .star{background:#c34a4a;box-shadow:0 0 3px #762525}.meteor{position:absolute;left:80%;top:12%;width:55px;height:1px;background:#ddd;opacity:0;-webkit-animation:shoot 12s linear infinite;animation:shoot 12s linear infinite}.night .meteor{background:#762525}@-webkit-keyframes shoot{0%,92%{opacity:0;-webkit-transform:translate(0,0) rotate(-35deg)}93%{opacity:1}97%,100%{opacity:0;-webkit-transform:translate(-220px,155px) rotate(-35deg)}}@keyframes shoot{0%,92%{opacity:0;transform:translate(0,0) rotate(-35deg)}93%{opacity:1}97%,100%{opacity:0;transform:translate(-220px,155px) rotate(-35deg)}}
 .face{display:block}
 #gear{position:fixed;z-index:3;right:10px;bottom:10px;width:44px;height:44px;background:transparent;border:0;padding:10px;color:#555;cursor:pointer}.night #gear{color:#542020}#gear svg{width:24px;height:24px;fill:currentColor}#shade{display:none;position:fixed;z-index:4;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.8)}#panel{position:absolute;right:12px;bottom:12px;width:260px;max-width:85%;padding:16px;background:#171717;border:1px solid #444;border-radius:12px;box-sizing:border-box;color:#ddd}#panel h2{font-size:18px;margin:0 0 12px}#panel button{display:block;width:100%;font:inherit;font-size:16px;text-align:left;padding:11px;margin:5px 0;border:1px solid #444;border-radius:6px;background:#222;color:#ddd}#panel button.active{border-color:#aaa;background:#383838}#panel .close{text-align:center;margin-top:12px}.night #panel{color:#b96a6a}.night #panel button{color:#b96a6a}
+
+#clockView,#timerView{width:100%;text-align:center}
+#timerView{display:none}
+#countdown{font-size:32vw;line-height:1.05;font-weight:bold;letter-spacing:-.035em;white-space:nowrap;font-variant-numeric:tabular-nums}
+#countdown.long{font-size:21vw}
+#timerSubtitle{font-size:5vw;line-height:1.5;color:#888;margin-top:15px;white-space:nowrap}
+#smallCountdown{display:none;font-size:11vw;line-height:1.1;font-weight:bold;white-space:nowrap;margin-top:3vw;color:#b32424}
+#smallCountdown.long{font-size:9vw}
+.timerFull #clockView{display:none}.timerFull #timerView{display:block}
+.timerCombined #smallCountdown{display:block}
+.timerCombined #time{font-size:28vw}.timerCombined #date{font-size:5vw;margin-top:8px}
+.night #countdown{color:#b32424}.night #timerSubtitle{color:#772020}
+.alarming #countdown,.alarming #smallCountdown{-webkit-animation:alarmFlash 1.6s ease-in-out infinite;animation:alarmFlash 1.6s ease-in-out infinite}
+@-webkit-keyframes alarmFlash{0%,100%{opacity:1}50%{opacity:.35}}@keyframes alarmFlash{0%,100%{opacity:1}50%{opacity:.35}}
+#timerControl{display:none;position:fixed;z-index:3;left:10px;bottom:10px;width:48px;height:48px;border:0;background:transparent;color:#777;font:26px Helvetica,Arial,sans-serif;cursor:pointer}
+.timerFull #timerControl,.timerCombined #timerControl{display:block}.night #timerControl{color:#772020}
+#panel{max-height:92%;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#panel.timerPanel{width:430px;max-width:calc(100% - 24px)}
+#panel input,#panel button{box-sizing:border-box;-webkit-appearance:none}
+#panel .sectionLabel{display:block;font-size:13px;margin:12px 0 6px;color:#999}
+#panel .preset,#panel .choice,#panel .fieldGrid,#panel .timerActions{display:table;width:100%;table-layout:fixed;border-spacing:5px 0}
+#panel .preset button,#panel .choice button,#panel .timerActions button{display:table-cell;width:auto;text-align:center;padding:10px 4px;font-size:14px}
+#panel .preset{display:block;font-size:0}
+#panel .preset button{display:inline-block;width:31%;margin:3px 1%;font-size:15px}
+#panel .choice button{display:inline-block;width:48%;margin:3px 1%}
+#panel .fieldGrid label{display:table-cell;width:33%;font-size:12px;color:#aaa;text-align:center}
+#panel .fieldGrid input{width:100%;font-size:21px;text-align:center;color:#eee;background:#252525;border:1px solid #444;border-radius:6px;padding:7px 2px;margin-top:5px;-webkit-user-select:text;user-select:text}
+#panel .fieldGrid input:disabled,#panel button:disabled{opacity:.4}
+#panel .timerActions{display:block;font-size:0}
+#panel .timerActions button{display:inline-block;width:48%;margin:4px 1%}
+#panel #startTimer{color:#111;background:#ddd;border-color:#ddd;font-weight:bold}
+#panel #volume{width:100%;height:26px;margin:0;-webkit-appearance:slider-horizontal;appearance:auto}
+#panel #timerStatus{font-size:13px;color:#aaa;line-height:1.4;margin:8px 0 0}
+#panel #timerError{display:none;color:#e99494;font-size:13px;margin:6px 0 0}
+#timerSettings{display:none}
+#panel.timerPanel #clockSettings{display:none}#panel.timerPanel #timerSettings{display:block}
+.night #panel #startTimer{background:#8b2929;border-color:#8b2929;color:#f0b6b6}
+@media(max-height:450px){#panel.timerPanel{max-height:calc(100% - 24px);padding:12px}.timerCombined #time{font-size:23vw}#smallCountdown{margin-top:1vw;font-size:8vw}}
+
 </style></head><body>
 <div id="sky"><div class="meteor"></div></div>
-<div id="screen"><div id="center"><div id="time"><span class="digit"><span class="face">0</span></span><span class="digit"><span class="face">0</span></span><span class="colon">:</span><span class="digit"><span class="face">0</span></span><span class="digit"><span class="face">0</span></span></div><div id="date"></div></div></div>
+<div id="screen"><div id="center"><div id="clockView"><div id="time"><span class="digit"><span class="face">0</span></span><span class="digit"><span class="face">0</span></span><span class="colon">:</span><span class="digit"><span class="face">0</span></span><span class="digit"><span class="face">0</span></span></div><div id="date"></div><div id="smallCountdown">25:00</div></div><div id="timerView"><div id="countdown">25:00</div><div id="timerSubtitle">目前時間 00:00</div></div></div></div>
+<button id="timerControl" aria-label="暫停倒數">Ⅱ</button>
 <button id="gear" aria-label="設定"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M10 2h4l.6 3 2 .9 2.6-1.7 2.8 2.8-1.7 2.6.9 2 3 .6v4l-3 .6-.9 2 1.7 2.6-2.8 2.8-2.6-1.7-2 .9-.6 3h-4l-.6-3-2-.9-2.6 1.7L2 21.4l1.7-2.6-.9-2L0 16.2v-4l2.8-.6.9-2L2 7l2.8-2.8 2.6 1.7 2-.9z" transform="translate(2 0) scale(.83)"/><circle cx="12" cy="12" r="3.4" fill="#000"/></svg></button>
-<div id="shade"><div id="panel"><h2>時鐘設定</h2><button data-mode="plain">原始時鐘</button><button data-mode="stars">寧靜星空</button><button id="color">切換夜間模式</button><button id="close" class="close">完成</button></div></div>
+<div id="shade"><div id="panel">
+<div id="clockSettings"><h2>時鐘設定</h2><button data-mode="plain">原始時鐘</button><button data-mode="stars">寧靜星空</button><button id="openTimer">倒數計時器</button><button id="color">切換夜間模式</button><button id="close" class="close">完成</button></div>
+<div id="timerSettings">
+<h2>倒數計時設定</h2>
+<div class="preset" id="presets"><button data-min="5">5 分鐘</button><button data-min="10">10 分鐘</button><button data-min="15">15 分鐘</button><button data-min="25">25 分鐘</button><button data-min="30">30 分鐘</button><button data-min="60">60 分鐘</button></div>
+<div class="fieldGrid"><label>小時<input id="hours" type="number" min="0" max="99" step="1" value="0"></label><label>分鐘<input id="minutes" type="number" min="0" max="59" step="1" value="25"></label><label>秒數<input id="seconds" type="number" min="0" max="59" step="1" value="0"></label></div>
+<div class="sectionLabel">顯示方式</div><div class="choice"><button data-display="full">全螢幕倒數</button><button data-display="combined">時鐘＋倒數</button></div>
+<div class="sectionLabel">背景</div><div class="choice"><button data-background="plain">純黑</button><button data-background="stars">寧靜星空</button></div>
+<label class="sectionLabel" for="volume">提示音音量 <span id="volumeLabel">50%</span></label><input id="volume" type="range" min="0" max="100" step="10" value="50">
+<button id="previewSound">試聽提示音</button>
+<div id="timerStatus"></div><div id="timerError"></div>
+<div class="timerActions"><button id="startTimer">開始倒數</button><button id="resetTimer">重設</button></div>
+<button id="cancelTimer">停止並返回時鐘</button><button id="timerDone" class="close">返回</button>
+</div></div></div>
 <script>
 (function(){
 var modes=['plain','stars'],mode='plain',night=false,faces=document.querySelectorAll('.face'),buttons=document.querySelectorAll('[data-mode]'),shade=document.getElementById('shade'),sky=document.getElementById('sky'),date=document.getElementById('date'),days=['日','一','二','三','四','五','六'],i,s;
+var settings={duration:1500,display:'full',background:'plain',volume:50};
+var state='idle',deadline=0,remaining=0,alarmEnd=0,nextBeep=0,audio=null,oscillators=[];
+var panel=document.getElementById('panel'),countdown=document.getElementById('countdown'),smallCountdown=document.getElementById('smallCountdown'),subtitle=document.getElementById('timerSubtitle'),control=document.getElementById('timerControl'),fields=[document.getElementById('hours'),document.getElementById('minutes'),document.getElementById('seconds')],presets=document.querySelectorAll('[data-min]'),displays=document.querySelectorAll('[data-display]'),backgrounds=document.querySelectorAll('[data-background]'),volume=document.getElementById('volume'),startButton=document.getElementById('startTimer'),resetButton=document.getElementById('resetTimer'),cancelButton=document.getElementById('cancelTimer'),status=document.getElementById('timerStatus'),error=document.getElementById('timerError');
+function nowMs(){return new Date().getTime();}
 function pad(n){return n<10?'0'+n:String(n);}
-try{night=localStorage.getItem('bedsideClockNight')==='1';var saved=localStorage.getItem('bedsideClockMode');if(modes.indexOf(saved)!==-1){mode=saved;}}catch(e){}
-function apply(){document.body.className=mode+(night?' night':'');for(var j=0;j<buttons.length;j++){buttons[j].className=buttons[j].getAttribute('data-mode')===mode?'active':'';}document.getElementById('color').textContent=night?'切換正常白字':'切換夜間暗紅字';try{localStorage.setItem('bedsideClockNight',night?'1':'0');localStorage.setItem('bedsideClockMode',mode);}catch(e){}}
+function setText(el,text){if(el.textContent!==text){el.textContent=text;}}
+function validInt(v,min,max){var n=Number(v);return v!==''&&isFinite(n)&&Math.floor(n)===n&&n>=min&&n<=max;}
+try{
+ night=localStorage.getItem('bedsideClockNight')==='1';
+ var saved=localStorage.getItem('bedsideClockMode');if(modes.indexOf(saved)!==-1){mode=saved;}
+ var pref=JSON.parse(localStorage.getItem('bedsideClockTimerV3')||'null');
+ if(pref){if(validInt(pref.duration,1,359999)){settings.duration=pref.duration;}if(pref.display==='combined'||pref.display==='full'){settings.display=pref.display;}if(modes.indexOf(pref.background)!==-1){settings.background=pref.background;}if(validInt(pref.volume,0,100)){settings.volume=pref.volume;}}
+}catch(e){}
+function save(){try{localStorage.setItem('bedsideClockNight',night?'1':'0');localStorage.setItem('bedsideClockMode',mode);localStorage.setItem('bedsideClockTimerV3',JSON.stringify(settings));}catch(e){}}
+function getBackground(){return state==='idle'?mode:settings.background;}
+function apply(){
+ document.body.className=getBackground()+(night?' night':'')+(state==='idle'?'':settings.display==='full'?' timerFull':' timerCombined')+(state==='alarm'?' alarming':'');
+ for(var j=0;j<buttons.length;j++){buttons[j].className=buttons[j].getAttribute('data-mode')===mode?'active':'';}
+ setText(document.getElementById('color'),night?'切換正常白字':'切換夜間暗紅字');
+ setText(control,state==='running'?'Ⅱ':state==='paused'?'▶':'■');
+ control.setAttribute('aria-label',state==='running'?'暫停倒數':state==='paused'?'繼續倒數':'停止提示');
+ save();renderSettings();
+}
+function showError(message){setText(error,message);error.style.display=message?'block':'none';}
+function writeDuration(total){fields[0].value=Math.floor(total/3600);fields[1].value=Math.floor(total/60)%60;fields[2].value=total%60;}
+function readDuration(){var h=fields[0].value,m=fields[1].value,s=fields[2].value;if(!validInt(h,0,99)||!validInt(m,0,59)||!validInt(s,0,59)){return 0;}return Number(h)*3600+Number(m)*60+Number(s);}
+function saveDuration(){var d=readDuration();if(d>0){settings.duration=d;save();}renderSettings();}
+function renderSettings(){
+ var busy=state!=='idle',j;
+ for(j=0;j<fields.length;j++){fields[j].disabled=busy;}
+ for(j=0;j<presets.length;j++){presets[j].disabled=busy;presets[j].className=readDuration()===Number(presets[j].getAttribute('data-min'))*60?'active':'';}
+ for(j=0;j<displays.length;j++){displays[j].className=displays[j].getAttribute('data-display')===settings.display?'active':'';}
+ for(j=0;j<backgrounds.length;j++){backgrounds[j].className=backgrounds[j].getAttribute('data-background')===settings.background?'active':'';}
+ volume.value=settings.volume;setText(document.getElementById('volumeLabel'),settings.volume+'%');
+ setText(startButton,state==='running'?'暫停':state==='paused'?'繼續倒數':state==='alarm'?'停止提示':'開始倒數');
+ resetButton.disabled=!busy;cancelButton.style.display=busy?'block':'none';
+ setText(status,state==='running'?'倒數中 '+format(Math.ceil(Math.max(0,deadline-nowMs())/1000)):state==='paused'?'已暫停 '+format(Math.ceil(remaining/1000)):state==='alarm'?'時間到！':'');
+}
+function format(n){var h=Math.floor(n/3600),m=Math.floor(n/60)%60,sec=n%60;return h>0?pad(h)+':'+pad(m)+':'+pad(sec):pad(m)+':'+pad(sec);}
+function openPanel(timer){panel.className=timer?'timerPanel':'';shade.style.display='block';panel.scrollTop=0;showError('');renderSettings();}
+function closePanel(){shade.style.display='none';}
+function unlockSound(){
+ try{
+ var C=window.AudioContext||window.webkitAudioContext;if(!C){return false;}
+ if(!audio){audio=new C();}
+ if(audio.resume&&audio.state==='suspended'){audio.resume();}
+ var o=audio.createOscillator(),g=audio.createGain();g.gain.value=0;o.connect(g);g.connect(audio.destination);o.start(0);o.stop(audio.currentTime+.025);return true;
+ }catch(e){return false;}
+}
+function silence(){var j;for(j=0;j<oscillators.length;j++){try{oscillators[j].stop(0);}catch(e){}}oscillators=[];}
+function beep(){
+ if(!audio||settings.volume===0){return;}
+ try{var now=audio.currentTime,j,o,g,at;
+ oscillators=[];
+ for(j=0;j<2;j++){at=now+j*.24;o=audio.createOscillator();g=audio.createGain();o.type='sine';o.frequency.value=720;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(settings.volume/100*.22,at+.025);g.gain.exponentialRampToValueAtTime(.001,at+.18);o.connect(g);g.connect(audio.destination);o.start(at);o.stop(at+.19);oscillators.push(o);}
+ }catch(e){}
+}
+function start(){
+ if(state==='alarm'){finish();return;}
+ if(state==='running'){pause();return;}
+ if(state==='paused'){resume();closePanel();return;}
+ var duration=readDuration();if(!duration){showError('請輸入有效時間（最少 1 秒，最多 99 小時 59 分 59 秒）。');return;}
+ settings.duration=duration;remaining=duration*1000;unlockSound();state='running';deadline=nowMs()+remaining;closePanel();apply();update();
+}
+function pause(){if(state!=='running'){return;}remaining=Math.max(0,deadline-nowMs());if(remaining===0){enterAlarm();return;}state='paused';apply();update();}
+function resume(){if(state!=='paused'){return;}unlockSound();deadline=nowMs()+remaining;state='running';apply();update();}
+function finish(){silence();state='idle';remaining=0;deadline=0;alarmEnd=0;nextBeep=0;writeDuration(settings.duration);closePanel();apply();update();}
+function reset(){silence();state='idle';remaining=0;deadline=0;alarmEnd=0;nextBeep=0;writeDuration(settings.duration);apply();openPanel(true);update();}
+function enterAlarm(){state='alarm';remaining=0;alarmEnd=nowMs()+10000;nextBeep=0;closePanel();apply();}
 var stars=[],meteor=sky.querySelector('.meteor');
 function relocate(star){star.style.left=(2+Math.random()*96)+'%';star.style.top=(2+Math.random()*96)+'%';}
 for(i=0;i<80;i++){s=document.createElement('span');s.className='star';relocate(s);s.style.width=s.style.height=(i%9===0?4:(i%3===0?3:2))+'px';s.style.webkitAnimationDelay=s.style.animationDelay=(-Math.random()*5)+'s';sky.appendChild(s);stars.push(s);}
-function moveStar(e){if(mode==='stars'){relocate(e.target);}}
+function moveStar(e){if(getBackground()==='stars'){relocate(e.target);}}
 for(i=0;i<stars.length;i++){stars[i].addEventListener('webkitAnimationIteration',moveStar,false);stars[i].addEventListener('animationiteration',moveStar,false);}
-function moveMeteor(){if(mode==='stars'){meteor.style.left=(55+Math.random()*40)+'%';meteor.style.top=(5+Math.random()*40)+'%';}}
+function moveMeteor(){if(getBackground()==='stars'){meteor.style.left=(55+Math.random()*40)+'%';meteor.style.top=(5+Math.random()*40)+'%';}}
 meteor.addEventListener('webkitAnimationIteration',moveMeteor,false);meteor.addEventListener('animationiteration',moveMeteor,false);moveMeteor();
-function update(){var now=new Date(),digits=pad(now.getHours())+pad(now.getMinutes()),j,f;for(j=0;j<4;j++){f=faces[j];if(f.textContent!==digits.charAt(j)){f.className='face';f.textContent=digits.charAt(j);}}date.textContent=now.getFullYear()+'年'+pad(now.getMonth()+1)+'月'+pad(now.getDate())+'日　星期'+days[now.getDay()];}
-function toggle(){night=!night;apply();}
-document.getElementById('screen').addEventListener('click',toggle,false);document.getElementById('gear').onclick=function(){shade.style.display='block';};document.getElementById('close').onclick=function(){shade.style.display='none';};document.getElementById('color').onclick=toggle;shade.onclick=function(e){if(e.target===shade){shade.style.display='none';}};for(i=0;i<buttons.length;i++){buttons[i].onclick=function(){mode=this.getAttribute('data-mode');apply();update();shade.style.display='none';};}document.addEventListener('touchmove',function(e){e.preventDefault();},false);document.addEventListener('visibilitychange',update,false);window.addEventListener('pageshow',update,false);apply();update();window.setInterval(update,250);
+
+function update(){
+ var t=new Date(),digits=pad(t.getHours())+pad(t.getMinutes()),j,f,ms=t.getTime(),left,str;
+ for(j=0;j<4;j++){f=faces[j];setText(f,digits.charAt(j));}
+ setText(date,t.getFullYear()+'年'+pad(t.getMonth()+1)+'月'+pad(t.getDate())+'日　星期'+days[t.getDay()]);
+ if(state==='running'&&deadline<=ms){enterAlarm();}
+ if(state==='alarm'){if(ms>=alarmEnd){finish();return;}if(ms>=nextBeep){beep();nextBeep=ms+1600;}}
+ if(state!=='idle'){
+ left=state==='running'?Math.max(0,deadline-ms):state==='paused'?remaining:0;
+ str=format(Math.ceil(left/1000));setText(countdown,str);setText(smallCountdown,str);countdown.className=smallCountdown.className=str.length>5?'long':'';
+ setText(subtitle,state==='paused'?'已暫停　目前時間 '+pad(t.getHours())+':'+pad(t.getMinutes()):state==='alarm'?'時間到！':'目前時間 '+pad(t.getHours())+':'+pad(t.getMinutes()));
+ if(shade.style.display==='block'&&panel.className==='timerPanel'){renderSettings();}
+ }
+}
+function toggle(){if(state==='alarm'){finish();return;}night=!night;apply();}
+document.getElementById('screen').addEventListener('click',toggle,false);
+document.getElementById('gear').onclick=function(){if(state==='alarm'){finish();return;}openPanel(state!=='idle');};
+document.getElementById('close').onclick=closePanel;
+document.getElementById('color').onclick=toggle;
+document.getElementById('openTimer').onclick=function(){openPanel(true);};
+document.getElementById('timerDone').onclick=function(){if(state==='idle'){saveDuration();openPanel(false);}else{closePanel();}};
+shade.onclick=function(e){if(e.target===shade){if(state==='idle'){saveDuration();}closePanel();}};
+control.onclick=function(){if(state==='running'){pause();}else if(state==='paused'){resume();}else if(state==='alarm'){finish();}};
+startButton.onclick=start;resetButton.onclick=reset;cancelButton.onclick=finish;
+document.getElementById('previewSound').onclick=function(){if(unlockSound()){silence();beep();showError('');}else{showError('此瀏覽器無法播放提示音，仍可使用閃爍提示。');}};
+for(i=0;i<buttons.length;i++){buttons[i].onclick=function(){mode=this.getAttribute('data-mode');apply();update();closePanel();};}
+for(i=0;i<presets.length;i++){presets[i].onclick=function(){writeDuration(Number(this.getAttribute('data-min'))*60);saveDuration();showError('');};}
+for(i=0;i<fields.length;i++){fields[i].onchange=function(){saveDuration();showError('');};}
+for(i=0;i<displays.length;i++){displays[i].onclick=function(){settings.display=this.getAttribute('data-display');apply();update();};}
+for(i=0;i<backgrounds.length;i++){backgrounds[i].onclick=function(){settings.background=this.getAttribute('data-background');apply();};}
+function volumeChanged(){settings.volume=Number(volume.value);save();setText(document.getElementById('volumeLabel'),settings.volume+'%');}
+volume.oninput=volumeChanged;volume.onchange=volumeChanged;
+document.addEventListener('touchmove',function(e){if(shade.style.display!=='block'||!panel.contains(e.target)){e.preventDefault();}},false);
+document.addEventListener('visibilitychange',update,false);window.addEventListener('pageshow',update,false);
+writeDuration(settings.duration);apply();update();window.setInterval(update,250);
 }());
 </script></body></html>
